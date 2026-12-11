@@ -18,9 +18,12 @@
 <script type="module">
 const el = document.getElementById('root');
 try {
-  const res = await fetch('./app.b64');
-  if (!res.ok) throw new Error('bundle missing');
-  const text = (await res.text()).trim();
+  let text = '';
+  for (const part of ['app.b64', 'app2.b64']) {
+    const res = await fetch('./' + part, { cache: 'no-cache' });
+    if (res.ok) text += (await res.text()).trim();
+  }
+  if (!text) throw new Error('bundle missing');
   const bin = Uint8Array.from(atob(text), c => c.charCodeAt(0));
   let js;
   if ('DecompressionStream' in window) {
